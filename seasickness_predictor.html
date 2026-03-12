@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seasickness Prediction Tool</title>
+    <style>
+        /* ============================================
+           SEASICKNESS PREDICTION TOOL - STYLESHEET
+           Left Input Panel | Right Result Panel Layout
+           ============================================ */
+
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Main Container - Two Column Layout */
+        .container {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1000px;
+            width: 100%;
+            padding: 30px;
+            display: flex;
+            gap: 30px;
+        }
+
+        /* Left Panel - Input Form */
+        .left-panel {
+            flex: 1;
+            min-width: 400px;
+        }
+
+        /* Right Panel - Result Display */
+        .right-panel {
+            flex: 0 0 350px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header Section */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .model-info {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 10px 12px;
+            margin-top: 12px;
+            border-radius: 0 8px 8px 0;
+            font-size: 11px;
+            color: #555;
+            text-align: left;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .form-group label .required {
+            color: #e74c3c;
+        }
+
+        .form-group label .hint {
+            font-weight: normal;
+            color: #888;
+            font-size: 11px;
+            margin-left: 4px;
+        }
+
+        /* Input Styles */
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-control.error {
+            border-color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        select.form-control {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 35px;
+        }
+
+        /* BMI Slider Styles */
+        .slider-container {
+            padding: 10px 0;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            margin: 10px 0;
+        }
+
+        .bmi-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, #28a745, #ffc107, #dc3545);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .bmi-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .bmi-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #764ba2;
+        }
+
+        .bmi-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .slider-value-display {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            margin-top: 8px;
+            padding: 8px 15px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+        }
+
+        .slider-value-display .unit {
+            font-size: 13px;
+            font-weight: 400;
+            color: #888;
+        }
+
+        /* Error Message */
+        .error-message {
+            color: #e74c3c;
+            font-size: 11px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Predict Button */
+        .btn-predict {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 5px;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        /* Result Section - Fixed in Right Panel */
+        .result-section {
+            padding: 25px 20px;
+            border-radius: 15px;
+            text-align: center;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-section.has-result {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-section.low-risk {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+        }
+
+        .result-section.high-risk {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            border: 2px solid #dc3545;
+        }
+
+        .result-placeholder {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .result-placeholder .icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .result-section.low-risk .result-title {
+            color: #155724;
+        }
+
+        .result-section.high-risk .result-title {
+            color: #721c24;
+        }
+
+        .probability-value {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .result-section.low-risk .probability-value {
+            color: #28a745;
+        }
+
+        .result-section.high-risk .probability-value {
+            color: #dc3545;
+        }
+
+        .probability-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .prediction-conclusion {
+            font-size: 18px;
+            font-weight: 700;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        .result-section.low-risk .prediction-conclusion {
+            background: rgba(40, 167, 69, 0.2);
+            color: #155724;
+        }
+
+        .result-section.high-risk .prediction-conclusion {
+            background: rgba(220, 53, 69, 0.2);
+            color: #721c24;
+        }
+
+        /* Formula Display */
+        .formula-section {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-size: 11px;
+            color: #666;
+            text-align: left;
+            border: 1px solid #e0e0e0;
+        }
+
+        .formula-section h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .formula-section code {
+            background: #e9ecef;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .formula-section p {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            margin-top: auto;
+        }
+
+        .footer p {
+            margin-bottom: 3px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+                max-width: 500px;
+            }
+
+            .left-panel {
+                min-width: auto;
+            }
+
+            .right-panel {
+                flex: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .probability-value {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Panel: Input Form -->
+        <div class="left-panel">
+            <!-- Header Section -->
+            <div class="header">
+                <h1>🚢 Seasickness Prediction Tool</h1>
+                <p>Based on Logistic Regression Model & Traditional Chinese Medicine Constitution Analysis</p>
+                <div class="model-info">
+                    <strong>Model Info:</strong> Trained on 162 samples | Accuracy: 75.3%<br>
+                    <strong>Algorithm:</strong> Logistic Regression with 6 predictive variables
+                </div>
+            </div>
+
+            <!-- Input Form -->
+            <form id="predictionForm">
+                <!-- 1. Balanced Constitution (Binary: 0=No, 1=Yes) -->
+                <div class="form-group">
+                    <label for="balanced">
+                        Balanced Constitution (平和质)
+                        <span class="required">*</span>
+                    </label>
+                    <select id="balanced" class="form-control" required>
+                        <option value="">-- Select --</option>
+                        <option value="0">No (Non-balanced Constitution)</option>
+                        <option value="1">Yes (Balanced Constitution)</option>
+                    </select>
+                    <div class="error-message" id="balanced-error">Please select a value</div>
+                </div>
+
+                <!-- 2. Qi-Deficiency Constitution (Binary: 0=No, 1=Yes) -->
+                <div class="form-group">
+                    <label for="qiDeficiency">
+                        Qi-Deficiency Constitution (气虚质)
+                        <span class="required">*</span>
+                    </label>
+                    <select id="qiDeficiency" class="form-control" required>
+                        <option value="">-- Select --</option>
+                        <option value="0">No (No Qi-Deficiency)</option>
+                        <option value="1">Yes (Qi-Deficiency Present)</option>
+                    </select>
+                    <div class="error-message" id="qiDeficiency-error">Please select a value</div>
+                </div>
+
+                <!-- 3. Gender (Binary: 0=Male, 1=Female) -->
+                <div class="form-group">
+                    <label for="gender">
+                        Gender
+                        <span class="required">*</span>
+                    </label>
+                    <select id="gender" class="form-control" required>
+                        <option value="">-- Select --</option>
+                        <option value="0">Male</option>
+                        <option value="1">Female</option>
+                    </select>
+                    <div class="error-message" id="gender-error">Please select a gender</div>
+                </div>
+
+                <!-- 4. BMI Slider (Continuous: 15 ~ 40) -->
+                <div class="form-group">
+                    <label for="bmi">
+                        BMI (Body Mass Index)
+                        <span class="required">*</span>
+                        <span class="hint">(Drag slider to select)</span>
+                    </label>
+                    <div class="slider-container">
+                        <div class="slider-wrapper">
+                            <input
+                                type="range"
+                                id="bmi"
+                                class="bmi-slider"
+                                min="15"
+                                max="40"
+                                step="0.1"
+                                value="23"
+                                required
+                            >
+                            <div class="slider-labels">
+                                <span>15</span>
+                                <span>18.5</span>
+                                <span>25</span>
+                                <span>30</span>
+                                <span>40</span>
+                            </div>
+                        </div>
+                        <div class="slider-value-display" id="bmiValueDisplay">
+                            <span id="bmiValue">23.0</span>
+                            <span class="unit">kg/m²</span>
+                        </div>
+                    </div>
+                    <div class="error-message" id="bmi-error">Please select a valid BMI value</div>
+                </div>
+
+                <!-- 5. Smoking Volume (Categorical: 1=None, 2=Light, 3=Moderate, 4=Heavy) -->
+                <div class="form-group">
+                    <label for="smoking">
+                        Smoking Volume
+                        <span class="required">*</span>
+                        <span class="hint">(cigarettes per day)</span>
+                    </label>
+                    <select id="smoking" class="form-control" required>
+                        <option value="">-- Select --</option>
+                        <option value="1">Non-smoker (0 cigarettes/day)</option>
+                        <option value="2">Light smoker (1-10 cigarettes/day)</option>
+                        <option value="3">Moderate smoker (11-20 cigarettes/day)</option>
+                        <option value="4">Heavy smoker (>20 cigarettes/day)</option>
+                    </select>
+                    <div class="error-message" id="smoking-error">Please select smoking volume</div>
+                </div>
+
+                <!-- 6. MSSQ Classification (Categorical: 1=Low, 2=Medium, 3=High) -->
+                <div class="form-group">
+                    <label for="mssq">
+                        MSSQ Classification
+                        <span class="required">*</span>
+                        <span class="hint">(Motion Sickness Susceptibility)</span>
+                    </label>
+                    <select id="mssq" class="form-control" required>
+                        <option value="">-- Select --</option>
+                        <option value="1">Low Susceptibility</option>
+                        <option value="2">Medium Susceptibility</option>
+                        <option value="3">High Susceptibility</option>
+                    </select>
+                    <div class="error-message" id="mssq-error">Please select MSSQ classification</div>
+                </div>
+
+                <!-- Predict Button -->
+                <button type="button" class="btn-predict" onclick="predictSeasickness()">
+                    🔮 Predict Seasickness Risk
+                </button>
+            </form>
+        </div>
+
+        <!-- Right Panel: Result Display -->
+        <div class="right-panel">
+            <!-- Result Display Section -->
+            <div id="resultSection" class="result-section">
+                <div class="result-placeholder" id="resultPlaceholder">
+                    <div class="icon">📊</div>
+                    <p>Click "Predict" button to see results</p>
+                </div>
+                <div id="resultContent" style="display: none;">
+                    <div class="result-title">Prediction Result</div>
+                    <div class="probability-value" id="probabilityValue">--</div>
+                    <div class="probability-label">Probability of Seasickness</div>
+                    <div class="prediction-conclusion" id="predictionConclusion">--</div>
+                </div>
+            </div>
+
+            <!-- Formula Information -->
+            <div class="formula-section">
+                <h4>🧮 Logistic Regression Formula</h4>
+                <p>
+                    <strong>Model:</strong> P = 1 / (1 + e<sup>-z</sup>)<br>
+                    where <code>z = β₀ + Σ(βᵢ × Xᵢ)</code>
+                </p>
+                <p>
+                    <strong>Coefficients:</strong><br>
+                    β₀=<code>0.9271</code>, β₁=<code>-0.2862</code>, β₂=<code>0.4206</code>,<br>
+                    β₃=<code>0.6281</code>, β₄=<code>-0.1218</code>, β₅=<code>-0.2904</code>,<br>
+                    β₆=<code>1.4394</code>
+                </p>
+                <p style="color: #888;">
+                    <em>Threshold: P ≥ 0.5 predicts seasickness</em>
+                </p>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <p>© 2024 Seasickness Prediction Tool</p>
+                <p>Based on TCM Constitution Theory</p>
+                <p>For research purposes only</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================
+           SEASICKNESS PREDICTION TOOL - JAVASCRIPT
+           ============================================
+
+           LOGISTIC REGRESSION MODEL
+           =========================
+
+           Formula: P = 1 / (1 + e^(-z))
+           where z = β₀ + β₁X₁ + β₂X₂ + β₃X₃ + β₄X₄ + β₅X₅ + β₆X₆
+
+           VARIABLE DEFINITIONS:
+           ---------------------
+           X₁ = Balanced Constitution (0=No, 1=Yes)
+           X₂ = Qi-Deficiency Constitution (0=No, 1=Yes)
+           X₃ = Gender (0=Male, 1=Female)
+           X₄ = BMI (continuous, kg/m², from slider 15-40)
+           X₅ = Smoking Volume (1=None, 2=Light, 3=Moderate, 4=Heavy)
+           X₆ = MSSQ Classification (1=Low, 2=Medium, 3=High)
+
+           COEFFICIENTS (trained from 162 samples):
+           ----------------------------------------
+           β₀ (Intercept):                  0.927062
+           β₁ (Balanced Constitution):     -0.286164
+           β₂ (Qi-Deficiency Constitution):  0.420606
+           β₃ (Gender):                     0.628112
+           β₄ (BMI):                       -0.121818
+           β₅ (Smoking volume):            -0.290448
+           β₆ (MSSQ classification):        1.439444
+
+           PREDICTION THRESHOLD: 0.5
+           - P < 0.5: No Seasickness (predicted class 0)
+           - P ≥ 0.5: Seasickness (predicted class 1)
+        */
+
+        // ============================================
+        // MODEL COEFFICIENTS
+        // ============================================
+
+        const MODEL_COEFFICIENTS = {
+            intercept: 0.927062,      // β₀
+            balanced: -0.286164,      // β₁
+            qiDeficiency: 0.420606,   // β₂
+            gender: 0.628112,         // β₃
+            bmi: -0.121818,           // β₄
+            smoking: -0.290448,       // β₅
+            mssq: 1.439444            // β₆
+        };
+
+        const PREDICTION_THRESHOLD = 0.5;
+
+        // ============================================
+        // BMI SLIDER FUNCTIONS
+        // ============================================
+
+        /**
+         * Updates the BMI value display when slider changes
+         */
+        function updateBMIDisplay() {
+            const slider = document.getElementById('bmi');
+            const valueDisplay = document.getElementById('bmiValue');
+            const value = parseFloat(slider.value);
+
+            valueDisplay.textContent = value.toFixed(1);
+
+            // Update display color based on BMI category
+            const displayBox = document.getElementById('bmiValueDisplay');
+            if (value < 18.5) {
+                displayBox.style.borderColor = '#ffc107';  // Underweight - yellow
+                displayBox.style.background = '#fffbea';
+            } else if (value < 25) {
+                displayBox.style.borderColor = '#28a745';  // Normal - green
+                displayBox.style.background = '#f0fff0';
+            } else if (value < 30) {
+                displayBox.style.borderColor = '#fd7e14';  // Overweight - orange
+                displayBox.style.background = '#fff5e6';
+            } else {
+                displayBox.style.borderColor = '#dc3545';  // Obese - red
+                displayBox.style.background = '#fff0f0';
+            }
+
+            // Clear error state when user interacts
+            slider.classList.remove('error');
+            document.getElementById('bmi-error').classList.remove('show');
+        }
+
+        // ============================================
+        // INPUT VALIDATION FUNCTIONS
+        // ============================================
+
+        /**
+         * Validates that a select field has a selected value
+         * @param {string} fieldId - The ID of the select element
+         * @returns {boolean} - True if valid, false otherwise
+         */
+        function validateSelect(fieldId) {
+            const field = document.getElementById(fieldId);
+            const errorDiv = document.getElementById(fieldId + '-error');
+
+            if (field.value === '') {
+                field.classList.add('error');
+                errorDiv.classList.add('show');
+                return false;
+            } else {
+                field.classList.remove('error');
+                errorDiv.classList.remove('show');
+                return true;
+            }
+        }
+
+        /**
+         * Validates all form inputs
+         * @returns {boolean} - True if all inputs are valid
+         */
+        function validateAllInputs() {
+            const validations = [
+                validateSelect('balanced'),
+                validateSelect('qiDeficiency'),
+                validateSelect('gender'),
+                validateSelect('smoking'),
+                validateSelect('mssq')
+            ];
+
+            // BMI slider is always valid (has default value)
+            return validations.every(v => v === true);
+        }
+
+        // ============================================
+        // LOGISTIC REGRESSION CALCULATION
+        // ============================================
+
+        /**
+         * Calculates the logistic regression probability
+         * @param {Object} inputs - Object containing all input values
+         * @returns {number} - Probability between 0 and 1
+         */
+        function calculateProbability(inputs) {
+            // Calculate z = β₀ + β₁X₁ + β₂X₂ + β₃X₃ + β₄X₄ + β₅X₅ + β₆X₆
+            const z = MODEL_COEFFICIENTS.intercept +
+                MODEL_COEFFICIENTS.balanced * inputs.balanced +
+                MODEL_COEFFICIENTS.qiDeficiency * inputs.qiDeficiency +
+                MODEL_COEFFICIENTS.gender * inputs.gender +
+                MODEL_COEFFICIENTS.bmi * inputs.bmi +
+                MODEL_COEFFICIENTS.smoking * inputs.smoking +
+                MODEL_COEFFICIENTS.mssq * inputs.mssq;
+
+            // Apply sigmoid function: P = 1 / (1 + e^(-z))
+            const probability = 1 / (1 + Math.exp(-z));
+
+            return probability;
+        }
+
+        // ============================================
+        // MAIN PREDICTION FUNCTION
+        // ============================================
+
+        /**
+         * Main function triggered by the Predict button
+         * Validates inputs, calculates probability, and displays result
+         */
+        function predictSeasickness() {
+            // Step 1: Validate all inputs
+            if (!validateAllInputs()) {
+                // Scroll to first error
+                const firstError = document.querySelector('.form-control.error');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            // Step 2: Collect input values
+            const inputs = {
+                balanced: parseInt(document.getElementById('balanced').value),        // X₁: 0 or 1
+                qiDeficiency: parseInt(document.getElementById('qiDeficiency').value), // X₂: 0 or 1
+                gender: parseInt(document.getElementById('gender').value),            // X₃: 0=Male, 1=Female
+                bmi: parseFloat(document.getElementById('bmi').value),                // X₄: from slider
+                smoking: parseInt(document.getElementById('smoking').value),          // X₅: 1, 2, 3, or 4
+                mssq: parseInt(document.getElementById('mssq').value)                 // X₆: 1, 2, or 3
+            };
+
+            // Step 3: Calculate probability using logistic regression
+            const probability = calculateProbability(inputs);
+
+            // Step 4: Display results
+            displayResult(probability);
+        }
+
+        // ============================================
+        // RESULT DISPLAY
+        // ============================================
+
+        /**
+         * Displays the prediction result on the page
+         * @param {number} probability - The calculated probability (0-1)
+         */
+        function displayResult(probability) {
+            const resultSection = document.getElementById('resultSection');
+            const resultPlaceholder = document.getElementById('resultPlaceholder');
+            const resultContent = document.getElementById('resultContent');
+            const probabilityValue = document.getElementById('probabilityValue');
+            const predictionConclusion = document.getElementById('predictionConclusion');
+
+            // Hide placeholder, show result content
+            resultPlaceholder.style.display = 'none';
+            resultContent.style.display = 'block';
+
+            // Format probability as percentage
+            const percentage = (probability * 100).toFixed(1);
+            probabilityValue.textContent = percentage + '%';
+
+            // Determine prediction based on threshold
+            const hasSeasickness = probability >= PREDICTION_THRESHOLD;
+
+            // Update styling and conclusion based on prediction
+            resultSection.classList.remove('low-risk', 'high-risk', 'has-result');
+            if (hasSeasickness) {
+                resultSection.classList.add('high-risk', 'has-result');
+                predictionConclusion.textContent = '⚠️ High Risk: Likely to Experience Seasickness';
+            } else {
+                resultSection.classList.add('low-risk', 'has-result');
+                predictionConclusion.textContent = '✅ Low Risk: Unlikely to Experience Seasickness';
+            }
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+
+        // Add real-time validation on input/change events
+        document.addEventListener('DOMContentLoaded', function() {
+            // BMI slider - update display on input
+            const bmiSlider = document.getElementById('bmi');
+            bmiSlider.addEventListener('input', updateBMIDisplay);
+
+            // Initialize BMI display
+            updateBMIDisplay();
+
+            // Select fields - validate on change
+            ['balanced', 'qiDeficiency', 'gender', 'smoking', 'mssq'].forEach(fieldId => {
+                document.getElementById(fieldId).addEventListener('change', function() {
+                    validateSelect(fieldId);
+                });
+            });
+
+            // Allow Enter key to trigger prediction
+            document.getElementById('predictionForm').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    predictSeasickness();
+                }
+            });
+        });
+
+        /* ============================================
+           HOW TO UPDATE MODEL COEFFICIENTS
+           ============================================
+
+           If you have new data and want to update the coefficients:
+
+           1. Prepare your data with the same 6 variables
+           2. Train a logistic regression model (e.g., using Python/scikit-learn)
+           3. Get the intercept and coefficients from your trained model
+           4. Update the MODEL_COEFFICIENTS object above
+
+           Example Python code to get coefficients:
+           ----------------------------------------
+           from sklearn.linear_model import LogisticRegression
+
+           model = LogisticRegression()
+           model.fit(X_train, y_train)
+
+           print(f"Intercept (β₀): {model.intercept_[0]}")
+           print(f"Coefficients: {model.coef_[0]}")
+
+           5. Replace the values in MODEL_COEFFICIENTS with your new values
+           6. Ensure variable order matches: [balanced, qiDeficiency, gender, bmi, smoking, mssq]
+
+           HOW TO ADJUST VARIABLE RANGES/ENCODING:
+           -----------------------------------------
+
+           - BMI Slider Range:
+             Update min/max attributes in the HTML input#bmi
+             Update slider-labels div to match the new range markers
+
+           - Categorical variables (Smoking, MSSQ):
+             Update the option values and labels in HTML
+             Ensure the values match your training data encoding
+        */
+    </script>
+</body>
+</html>
